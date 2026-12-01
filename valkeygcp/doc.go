@@ -18,6 +18,9 @@
 //     value or your own source. Secret Manager and your own source are re-read regularly, so
 //     a rotated token reaches live connections.
 //
+// NewClient also retries Memorystore's IAM backend errors (ERR_IAM_EXHAUSTED, ERR_IAM_OTHER)
+// while it connects, and after such an error makes new connections wait before dialing.
+//
 // ResolveClientOption returns the same valkey.ClientOption without connecting, for
 // valkey.NewClient or other valkey-go modules such as valkeyotel.
 package valkeygcp
