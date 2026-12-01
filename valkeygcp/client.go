@@ -63,8 +63,8 @@ var errNoEndpoint = errors.New("valkeygcp: no endpoint: set ClientOption.InitAdd
 // retried with backoff until ctx ends, or for at most 15s when ctx has no earlier deadline;
 // ctx is checked between connection attempts, not during one. Memorystore also answers an
 // invalid username with ERR_IAM_OTHER, so that error is retried only a few times for a
-// username other than "default" (or none). When an ACL rule refuses CLIENT TRACKING, the
-// error says so.
+// username other than "default" (or none). When an ACL rule refuses CLIENT TRACKING, or
+// the instance has no database ClientOption.SelectDB, the error says so.
 func NewClient(ctx context.Context, option valkey.ClientOption, opts ...Option) (valkey.Client, error) {
 	opt, err := ResolveClientOption(ctx, option, opts...)
 	if err != nil {
@@ -79,7 +79,8 @@ func NewClient(ctx context.Context, option valkey.ClientOption, opts ...Option) 
 //
 // The option keeps the credentials, the defaults and the dial gate of WithIAMOptions.
 // Building the client that way skips NewClient's connect-time handling: the retries of
-// Memorystore IAM backend errors during the handshake, and the CLIENT TRACKING hint.
+// Memorystore IAM backend errors during the handshake, and the CLIENT TRACKING and
+// SelectDB hints.
 func ResolveClientOption(ctx context.Context, option valkey.ClientOption, opts ...Option) (valkey.ClientOption, error) {
 	cfg := newConfig(opts)
 	if len(option.InitAddress) == 0 {
